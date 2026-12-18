@@ -544,21 +544,21 @@ function setupPanel(initial){
 
 // Support project links shared before the homepage redesign.
 function openSharedSection(){
-  const hash=location.hash==='#autoparts-sg'?'#autoparts-architecture':location.hash;
+  const aliases={'#autoparts-sg':'#autoparts-architecture','#siteguard-test':'#siteguard','#siteguard-slide':'#siteguard'};
+  const original=location.hash;
+  const hash=aliases[original] || original;
   if(!hash || document.getElementById(hash.slice(1)))return;
-  const project=Array.from(document.querySelectorAll('template')).find(t=>
-    t.content.querySelector('a[href^="/case-studies.html#"]')?.hash===hash);
+  const project=Array.from(document.querySelectorAll('template[data-section]')).find(t=>t.dataset.section===hash.slice(1));
   if(project){
     if(modal.open)modal.close();
     const button=document.querySelector('button[data-show="'+project.id+'"]');
     button.scrollIntoView({block:'center'});
     button.click();
     modal.addEventListener('close',()=>{
-      if(location.hash===hash||location.hash==="#autoparts-sg")history.replaceState(null,'','#work');
+      if(location.hash===original)history.replaceState(null,'','#work');
     },{once:true});
-  }else if(['#siteguard-test','#siteguard-slide','#data-insight-orbits'].includes(hash)){
-    if(hash==='#data-insight-orbits')document.querySelector('.orbital').scrollIntoView({block:'center'});
-    else location.replace('/case-studies.html'+hash);
+  }else if(hash==='#data-insight-orbits'){
+    document.querySelector('.orbital').scrollIntoView({block:'center'});
   }
 }
 window.addEventListener('hashchange',openSharedSection);
